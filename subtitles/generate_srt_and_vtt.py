@@ -7,7 +7,8 @@ readable cues: at most two lines of 42 characters and 7 seconds per cue, with a
 new cue at a pause of more than a second or at the end of a sentence. Speaker
 labels are off by default (a paid add-on, +$0.02 per audio hour): pass
 `speaker_labels=True` and no cue spans two speakers, with each cue's first line
-starting with "SPEAKER_N: ".
+starting with "SPEAKER_N: " (lines are wrapped at 42 characters before the
+speaker prefix is added, so that first line can be longer than 42).
 
 See speaker_labelled_srt.py to build speaker cues yourself (e.g. with real
 names), or subtitles_by_word_count.py for shorter, fixed-length cues.

@@ -5,6 +5,7 @@ way a customer runs it, so argparse, the `__main__` entry point, file output and
 exit codes are all exercised.
 
 ```sh
+git clone https://github.com/SpeechRevolutions/python-sdk ../python-sdk   # the API mock the tests run against lives there
 pip install -r requirements.txt pytest   # the published SDK, as a reader installs it
 pytest                                   # Python recipes + FastAPI receiver
 ```

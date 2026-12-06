@@ -45,11 +45,11 @@ def main() -> None:
                         help="local file path or http(s) URL (default: meeting.mp3)")
     args = parser.parse_args()
 
-    # max_retries/retry_backoff handle 429 and connection failures already;
-    # this client keeps that budget small so the manual loop above is exercised.
-    client = SpeechRevolutions(max_retries=1, retry_backoff=0.5)
-
     try:
+        # max_retries/retry_backoff handle 429 and connection failures already;
+        # this client keeps that budget small so the manual loop above is exercised.
+        # Built inside the try: a missing key raises AuthenticationError right here.
+        client = SpeechRevolutions(max_retries=1, retry_backoff=0.5)
         result = transcribe_with_manual_backoff(client, args.audio)
         print(result.text[:200])
     except FileNotFoundError:
