@@ -69,7 +69,7 @@ def audio(tmp_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 def test_transcribe_file_prints_the_transcript(api, audio, tmp_path):
-    out = run_recipe("core-transcription/transcribe_file.py", str(audio),
+    out = run_recipe("core-transcription/transcribe_file.py", str(audio), "--speaker-labels",
                      api=api, cwd=tmp_path)
     assert "Good morning everyone." in out.stdout
     assert "[A]" in out.stdout, "speaker labels should be shown for json output"
@@ -85,7 +85,7 @@ def test_transcribe_file_saves_srt(api, audio, tmp_path):
 
 def test_transcribe_file_honours_the_no_flags(api, audio, tmp_path):
     run_recipe("core-transcription/transcribe_file.py", str(audio),
-               "--no-speaker-labels", "--no-word-timestamps", api=api, cwd=tmp_path)
+               "--no-word-timestamps", api=api, cwd=tmp_path)
     opts = api.only_job().options
     assert opts["speaker_labels"] is False
     assert opts["word_timestamps"] is False

@@ -1,7 +1,7 @@
 """A runnable FastAPI server that submits jobs and receives their webhooks.
 
     pip install fastapi uvicorn
-    export SR_WEBHOOK_SECRET=...        # the signing secret from your dashboard
+    export SR_WEBHOOK_SECRET=...        # the signing secret from the console (API Keys)
     export PUBLIC_URL=https://<your-tunnel>.ngrok-free.app   # where the API can reach this server
     uvicorn webhook_receiver_fastapi:app --reload
 

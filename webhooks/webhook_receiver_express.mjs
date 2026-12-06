@@ -2,7 +2,7 @@
  * A runnable Express server that submits jobs and receives their webhooks.
  *
  *   npm install express speechrevolutions
- *   export SR_WEBHOOK_SECRET=...        # the signing secret from your dashboard
+ *   export SR_WEBHOOK_SECRET=...        # the signing secret from the console (API Keys)
  *   export PUBLIC_URL=https://<your-tunnel>.ngrok-free.app   # where the API can reach this server
  *   node webhook_receiver_express.mjs
  *

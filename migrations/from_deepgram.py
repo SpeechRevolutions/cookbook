@@ -39,7 +39,7 @@ def main() -> None:
     args = parser.parse_args()
 
     client = SpeechRevolutions()  # reads SPEECHREVOLUTIONS_API_KEY
-    result = client.transcribe(args.audio, speaker_labels=True)
+    result = client.transcribe(args.audio, speaker_labels=True)  # speaker labels are a paid add-on (+$0.02 per audio hour); off unless requested
 
     print_transcript(result.to_deepgram())  # same shape, same downstream code
 

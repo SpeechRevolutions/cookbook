@@ -4,9 +4,10 @@ Setting `output_type` to "srt" or "vtt" returns fully formatted subtitle
 bytes from the server — no client-side cue formatting needed. This is the
 quickest way to get a subtitle file. The server groups consecutive words into
 readable cues: at most two lines of 42 characters and 7 seconds per cue, with a
-new cue at a pause of more than a second or at the end of a sentence. No cue
-spans two speakers, and with speaker labels on (the default) each cue's first
-line starts with "SPEAKER_N: "; pass `speaker_labels=False` to drop the prefix.
+new cue at a pause of more than a second or at the end of a sentence. Speaker
+labels are off by default (a paid add-on, +$0.02 per audio hour): pass
+`speaker_labels=True` and no cue spans two speakers, with each cue's first line
+starting with "SPEAKER_N: ".
 
 See speaker_labelled_srt.py to build speaker cues yourself (e.g. with real
 names), or subtitles_by_word_count.py for shorter, fixed-length cues.

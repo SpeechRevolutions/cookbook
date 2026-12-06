@@ -11,6 +11,10 @@ settings (punctuation, casing, the odd word), so not every difference is the
 glossary's doing. The recipe separates the changes that introduce a glossary
 term from everything else, and only claims the former.
 
+Keyterms are a paid add-on (+$0.02 per audio hour), charged on the pass that
+sends them; this recipe transcribes the file twice, once without and once with.
+The API takes at most 500 terms of up to 100 characters each.
+
     python custom_vocabulary_from_file.py meeting.mp3 glossary.txt
 """
 
@@ -20,6 +24,9 @@ from pathlib import Path
 
 from speechrevolutions import SpeechRevolutions
 
+MAX_TERMS = 500       # the API's limits on custom_vocabulary
+MAX_TERM_CHARS = 100
+
 
 def load_glossary(path: str) -> list[str]:
     terms = []
@@ -27,6 +34,12 @@ def load_glossary(path: str) -> list[str]:
         line = line.split("#", 1)[0].strip()
         if line:
             terms.append(line)
+    too_long = [t for t in terms if len(t) > MAX_TERM_CHARS]
+    if len(terms) > MAX_TERMS or too_long:
+        raise SystemExit(
+            f"{path}: the API takes at most {MAX_TERMS} terms of up to {MAX_TERM_CHARS} characters each "
+            f"(found {len(terms)} terms, {len(too_long)} too long)"
+        )
     return terms
 
 

@@ -2,9 +2,11 @@
 
     python retry_and_error_handling.py meeting.mp3
 
-The built-in retry (`max_retries` / `retry_backoff`) already covers transient
-429/5xx/network errors. This recipe shows the errors worth catching yourself:
-a missing file, a bad key, a job that fails server-side, and a manual backoff
+The built-in retry (`max_retries` / `retry_backoff`) already covers 429 and
+connection failures, and 5xx on reads. A 5xx on a call that creates a job is not
+retried, because resending could transcribe and bill the audio twice. This
+recipe shows the errors worth catching yourself: a missing file, a bad key, an
+account out of credit, a job that fails server-side, and a manual backoff
 loop for RateLimitError that respects `retry_after` on top of the client's own
 retries.
 """
@@ -43,7 +45,7 @@ def main() -> None:
                         help="local file path or http(s) URL (default: meeting.mp3)")
     args = parser.parse_args()
 
-    # max_retries/retry_backoff handle transient 429/5xx/network failures already;
+    # max_retries/retry_backoff handle 429 and connection failures already;
     # this client keeps that budget small so the manual loop above is exercised.
     client = SpeechRevolutions(max_retries=1, retry_backoff=0.5)
 
@@ -62,13 +64,16 @@ def main() -> None:
         print(f"upload didn't go through: {e}", file=sys.stderr)
         raise SystemExit(1) from None
     except JobFailedError as e:
-        # e.step is where it failed (e.g. "transcribe"), e.reason is the server's explanation
+        # e.step is where it failed (e.g. "preprocess" or "aggregation"), e.reason is the server's explanation
         print(f"job failed at step={e.step}: {e.reason}", file=sys.stderr)
         raise SystemExit(1) from None
     except SRTimeoutError:
         print("job didn't finish within the client's timeout — safe to retry with submit()/poll", file=sys.stderr)
         raise SystemExit(1) from None
     except SpeechRevolutionsError as e:
+        if e.status_code == 402:
+            print("the account is out of credit — top up in the console", file=sys.stderr)
+            raise SystemExit(1) from None
         # Catch-all: every SDK exception carries status_code and request_id when available.
         print(f"request failed (HTTP {e.status_code}, request_id={e.request_id}): {e}", file=sys.stderr)
         raise SystemExit(1) from None

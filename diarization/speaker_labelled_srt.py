@@ -1,8 +1,8 @@
 """Generate subtitles that show who's speaking, in your own format.
 
-`output_type="srt"` already gives you ready-made cues that never span two
-speakers, each starting with "SPEAKER_N: " (speaker labels are on by
-default). This builds the SRT file from the JSON transcript instead — one cue
+`output_type="srt"` with `speaker_labels=True` already gives you ready-made cues
+that never span two speakers, each starting with "SPEAKER_N: " (speaker labels
+are off unless you ask for them: a paid add-on, +$0.02 per audio hour). This builds the SRT file from the JSON transcript instead — one cue
 per utterance, split if it runs long, prefixed with its speaker — so you
 control the format: swap the labels for real names, change the cue length, or
 restyle the prefix. Useful for interview or panel footage where knowing who's talking matters as

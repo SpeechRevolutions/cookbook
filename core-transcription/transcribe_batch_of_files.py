@@ -2,8 +2,12 @@
 
 Submits every file first (each `submit()` call returns as soon as the audio is
 enqueued — no held connection), then polls the pending set until all jobs are
-done. This is the pattern for throughput: hundreds of files bound by the
-platform's capacity, not by how many sockets your script can hold open.
+done. This is the pattern for throughput: files bound by the platform's
+capacity, not by how many sockets your script can hold open.
+
+Status reads are limited to 120 a minute per API key, so the polling here is
+paced to stay under that however many jobs are pending. For hundreds of files,
+prefer a `callback_url` webhook (see webhooks/) to polling.
 
     python transcribe_batch_of_files.py ./audio --pattern "*.mp3" --out ./transcripts
 """
@@ -14,7 +18,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from speechrevolutions import SpeechRevolutions
-from speechrevolutions.exceptions import SpeechRevolutionsError
+from speechrevolutions.exceptions import RateLimitError, SpeechRevolutionsError
+
+# Seconds between two status reads: 0.6 s is 100 a minute, under the 120-a-minute limit per key.
+STATUS_READ_GAP = 0.6
 
 
 def submit_all(client: SpeechRevolutions, paths: list[Path], *, workers: int) -> dict[str, Path]:
@@ -34,7 +41,13 @@ def gather(client: SpeechRevolutions, jobs: dict[str, Path], out_dir: Path, *, i
     pending = set(jobs)
     while pending:
         for job_id in list(pending):
-            status = client.get_job_status(job_id)
+            time.sleep(STATUS_READ_GAP)
+            try:
+                status = client.get_job_status(job_id)
+            except RateLimitError as e:
+                # Over the limit anyway (another process on the same key): wait, then carry on.
+                time.sleep(e.retry_after or 10)
+                continue
             if status.is_completed:
                 result = client.get_transcript(job_id)
                 out_path = out_dir / f"{jobs[job_id].stem}.txt"
